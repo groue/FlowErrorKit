@@ -1,6 +1,6 @@
 ---
 name: flowerrorkit
-description: Rules and pitfalls for SwiftUI code that uses FlowErrorKit (FlowError, ErrorPresentation, ErrorPresentationView, ErrorPresentationLabel, ErrorPresentationDescription, ErrorPresentationActions, FlowErrorHandler, FlowErrorHandlerChain, FlowErrorPresenter, presentError, handleError, errorHandler, onCancel, onRetry, finally, appendingAction, withError, allowMultipleActionExecutions, canPerformAction). Load before catching or presenting errors in SwiftUI views, writing or registering flow error handlers (including in the App and in #Preview), unwrapping errors that wrap other errors, writing error actions, or writing error titles and messages.
+description: Rules and pitfalls for SwiftUI code that uses FlowErrorKit (FlowError, ErrorPresentation, ErrorPresentationView, ErrorPresentationLabel, ErrorPresentationDescription, ErrorPresentationActions, FlowErrorHandler, FlowErrorHandlerChain, FlowErrorPresenter, presentError, handleError, errorHandler, UnwrappableError, onCancel, onRetry, finally, appendingAction, withError, allowMultipleActionExecutions, canPerformAction). Load before catching or presenting errors in SwiftUI views, writing or registering flow error handlers (including in the App and in #Preview), unwrapping errors that wrap other errors, writing error actions, or writing error titles and messages.
 ---
 
 # FlowErrorKit
@@ -62,8 +62,6 @@ The rules below follow from this identity:
 
 - Create the `FlowError` where the error is delivered: a `catch` clause,
   or a one-off callback (`onError:`, `.onReceive`, `fileImporter`…).
-  When the caught error wraps another error, see [Wrapper
-  errors](#wrapper-errors) before writing the `catch` clause.
 - Never create a `FlowError` in a view `body`, and never store an
   `Error` (such as `Result<Value, Error>`) for views to read and turn
   into a `FlowError`. Models expose throwing methods, or deliver errors
@@ -258,13 +256,9 @@ an action. Follow the rules below.
       .finally { dismiss() }
   ```
 
-- The actions that can be presented are those added by the catch site,
-  and those that the handlers in scope append to the errors that the
-  failed operation can actually throw, including the inner errors that
-  are unwrapped (see [Wrapper errors](#wrapper-errors)). Ignore the
-  other actions. For example, a handler that appends "Open Settings" to
-  `CLError.denied` does not matter when the failed operation is a load
-  from a local database: this load never throws `CLError`.
+  Only add `allowMultipleActionExecutions` when such an action can be
+  presented: the catch site adds it, or a handler in scope appends it
+  to an error that the failed operation can throw.
 - With `allowMultipleActionExecutions: true`, write the closures of
   `onRetry`, `onCancel`, `finally`, and `appendingAction` so that they
   can run several times.
@@ -395,14 +389,21 @@ an action. Follow the rules below.
   // GOOD: "Open Settings" fixes CLError.denied, whatever the operation
   // that failed. A handler appends it, and drops the retry action, which
   // can't help until the user grants permission.
-  struct CLErrorDeniedHandler: FlowErrorHandler {
+  struct CLErrorHandler: FlowErrorHandler {
       func handle(_ flowError: FlowError) -> FlowErrorHandling {
-          guard case CLError.denied = flowError.error else {
+          guard let error = flowError.error as? CLError else {
               return .pass(flowError)
           }
-          return .present(ErrorPresentation(flowError: flowError
-              .droppingRetryAction()
-              .appendingAction("Open Settings") { openSettings() }))
+
+          switch error.code {
+          case .denied:
+              return .present(ErrorPresentation(flowError: flowError
+                  .droppingRetryAction()
+                  .appendingAction("Open Settings") { openSettings() }))
+
+          default:
+              return .pass(flowError)
+          }
       }
   }
 
@@ -463,11 +464,11 @@ an action. Follow the rules below.
 - Never call a handler or a chain of handlers (the `errorHandler`
   environment value, the application chain, a chain built in the
   handler, etc.) from a handler in order to classify an error, such as
-  checking whether an inner error is a cancellation. Never write a
+  checking whether an underlying error is a cancellation. Never write a
   list of the errors that represent a cancellation either. To let the
-  handlers decide how to handle an inner error, pass it to the next
-  handlers with `.pass(flowError.withError(innerError))` (see [Wrapper
-  errors](#wrapper-errors)).
+  handlers decide how to handle an underlying error, pass it to the
+  next handlers with `.pass(flowError.withError(underlyingError))`
+  (see [Wrapper errors](#wrapper-errors)).
 
   Why: handling a flow error may perform side effects. A handler that
   asks other handlers how they would handle an error triggers these
@@ -509,7 +510,7 @@ this same chain in the app and in every preview:
       static var defaultErrorHandlers: Self {
           FlowErrorHandlerChain([
               APIErrorHandler(),
-              CoreLocationErrorHandler(),
+              CLErrorHandler(),
               NotImplementedErrorHandler(),
           ])
       }
@@ -550,91 +551,75 @@ generic, redacted presentation of FlowErrorKit.
 
 ## Wrapper errors
 
-A wrapper error carries an inner error, in an enum case with an
-associated `Error` value
-(`WebPage.NavigationError.failedProvisionalNavigation(_:)`,
-`AFError.sessionTaskFailed(error:)` in Alamofire), in a property of
-type `Error` (`underlyingError`, `cause`…), or in the
-`NSUnderlyingErrorKey` of the `userInfo` of an `NSError`. Wrapper
-errors come from the SDK, from libraries, and from the application
-itself (an API client that wraps the `URLError` of its requests).
+Wrapper errors are errors that wrap one or several underlying errors.
 
-A handler is written for specific errors, and does not know the
-wrapper errors that may carry them: it can't unwrap them. Unless a
-handler handles the wrapper error, the user gets the generic
-presentation instead of the one that the handlers of the inner error
-would have provided.
+- When the application defines wrapper errors whose instances might be
+  handled by FlowErrorKit, make them conform to `UnwrappableError`:
 
-- Before writing a `catch` clause, read the declarations of the errors
-  that the failing operation throws, and look for wrapper errors.
-- For each wrapper error, look for the handlers of the wrapper error,
-  and of its inner errors: the built-in handlers, and the handlers of
-  the application (see [Registering handlers](#registering-handlers)).
-  Find where the application registers its handlers, with
-  `handleError(with:)` or `handleError { ... }`, and read which errors
-  they handle.
-- When a handler handles the wrapper error, do not unwrap it: create
-  the flow error from the caught error, as usual.
-- Otherwise, when a handler handles the inner error, unwrap the
-  wrapper error in one of two places:
-  - At the catch site, by creating the flow error from the inner
-    error. This fits as long as no other catch site unwraps the same
-    wrapper error.
-  - In a new handler that passes `flowError.withError(innerError)` (see
-    the doc comment of `FlowErrorHandlerChain`). This fits when several
-    catch sites unwrap the same wrapper error: when reviewing code,
-    replace their unwrapping with this handler. Register it before the
-    handlers of the application that handle the inner error. It comes
-    before the built-in handlers wherever it is registered.
+  ```swift
+  import FlowErrorKit
 
-  Unwrapping depends on the kind of error, like the actions that
-  handlers add or remove (see [Handlers](#handlers)). Unlike these
-  actions, it can stay at the catch site while that catch site is the
-  only one that needs it.
-- Otherwise, create the flow error from the caught error, as usual.
+  struct MyError: Error {
+      var underlyingErrors: [any Error]
+  }
 
-The two examples below unwrap the inner error of
-`WebPage.NavigationError.failedProvisionalNavigation(_:)`, often a
-`URLError` that the built-in `URLError` handler handles. Take them as
-an inspiration, and pick the place where to unwrap according to the
-context of the application, as described above.
+  extension MyError: UnwrappableError {
+      func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
+          for underlyingError in underlyingErrors {
+              if let error = unwrapError(underlyingError, as: T.self) {
+                  return error
+              }
+          }
+          return nil
+      }
+  }
+  ```
 
-When no other catch site loads web pages, the catch site unwraps:
+  Why: this allows FlowErrorKit to display meaningful error messages to
+  the application user, by extracting underlying errors of specific
+  types (`URLError`, `CocoaError`, etc.), from the conforming type and
+  from other `UnwrappableError` types that might wrap it.
+- When a wrapper error represents a user cancellation whenever its
+  underlying error does, register a custom `FlowErrorHandler`,
+  regardless of the `UnwrappableError` conformance.
 
-```swift
-func load() async {
-    do {
-        for try await _ in page.load(URLRequest(url: url)) { }
-    } catch {
-        let error = if case WebPage.NavigationError.failedProvisionalNavigation(let innerError) = error {
-            innerError
-        } else {
-            error
-        }
-        flowError = FlowError(error: error)
-            .withTitle("The page could not be loaded")
-            .onRetry { Task { await load() } }
-    }
-}
-```
+  ```swift
+  import FlowErrorKit
 
-When several catch sites load web pages, a handler unwraps, and the
-catch sites create their flow errors from the caught error, as usual:
+  enum APIError: Error {
+      case transport(any Error)
+      case server(statusCode: Int)
+  }
 
-```swift
-struct WebPageNavigationErrorHandler: FlowErrorHandler {
-    func handle(_ flowError: FlowError) -> FlowErrorHandling {
-        guard case WebPage.NavigationError.failedProvisionalNavigation(let innerError) = flowError.error else {
-            return .pass(flowError)
-        }
-        return .pass(flowError.withError(innerError))
-    }
-}
-```
+  extension APIError: UnwrappableError {
+      func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
+          switch self {
+          case .transport(let underlyingError):
+              unwrapError(underlyingError, as: T.self)
+          case .server:
+              nil
+          }
+      }
+  }
 
-Add this handler to the `defaultErrorHandlers` chain (see [Registering
-handlers](#registering-handlers)), before the handlers of the
-application that handle `URLError`.
+  struct APIErrorHandler: FlowErrorHandler {
+      func handle(_ flowError: FlowError) -> FlowErrorHandling {
+          guard let error = flowError.error as? APIError else {
+              return .pass(flowError)
+          }
+
+          switch error {
+          case .transport(let underlyingError):
+              return .pass(flowError.withError(underlyingError))
+          case .server:
+              return .pass(flowError)
+          }
+      }
+  }
+  ```
+
+  Why: this is necessary so that underlying cancellation errors are not
+  presented to the application user.
 
 ## Error texts
 
