@@ -112,6 +112,9 @@ extension FlowErrorHandlerChain {
 private func defaultFlowErrorHandlers() -> [any FlowErrorHandler] {
     var handlers: [any FlowErrorHandler] = []
     
+#if OpenAPIRuntime
+    handlers.append(OpenAPIClientErrorHandler())
+#endif
 #if canImport(AuthenticationServices)
     handlers.append(ASAuthorizationErrorHandler())
 #endif

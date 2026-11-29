@@ -16,7 +16,13 @@ let package = Package(
     products: [
         .library(name: "FlowErrorKit", targets: ["FlowErrorKit"]),
     ],
+    traits: [
+        .trait(
+            name: "OpenAPIRuntime",
+            description: "Handles the errors of swift-openapi-runtime."),
+    ],
     dependencies: [
+        .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.0.0"),
         .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.0"),
     ],
     targets: [
@@ -24,6 +30,10 @@ let package = Package(
             name: "FlowErrorKit",
             dependencies: [
                 .product(name: "IssueReporting", package: "swift-issue-reporting"),
+                .product(
+                    name: "OpenAPIRuntime",
+                    package: "swift-openapi-runtime",
+                    condition: .when(traits: ["OpenAPIRuntime"])),
             ],
             resources: [
                 .copy("PrivacyInfo.xcprivacy"),
@@ -32,7 +42,13 @@ let package = Package(
         ),
         .testTarget(
             name: "FlowErrorKitTests",
-            dependencies: ["FlowErrorKit"],
+            dependencies: [
+                "FlowErrorKit",
+                .product(
+                    name: "OpenAPIRuntime",
+                    package: "swift-openapi-runtime",
+                    condition: .when(traits: ["OpenAPIRuntime"])),
+            ],
         ),
     ]
 )
