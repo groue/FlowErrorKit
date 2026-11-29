@@ -460,6 +460,20 @@ an action. Follow the rules below.
   example, when a view discards the flow error it holds
   (`flowError?.discard()`), only the closures added at the catch site
   run.
+- Never call a handler or a chain of handlers (the `errorHandler`
+  environment value, the application chain, a chain built in the
+  handler, etc.) from a handler in order to classify an error, such as
+  checking whether an inner error is a cancellation. Never write a
+  list of the errors that represent a cancellation either. To let the
+  handlers decide how to handle an inner error, pass it to the next
+  handlers with `.pass(flowError.withError(innerError))` (see [Wrapper
+  errors](#wrapper-errors)).
+
+  Why: handling a flow error may perform side effects. A handler that
+  asks other handlers how they would handle an error triggers these
+  side effects for an error that is not presented. And a list of
+  errors is never complete: cancellations come from the SDK, from
+  libraries, and from the application.
 - When a handler appends an action, or starts handling more errors,
   review the in-place presentations that may now display the action,
   and set `allowMultipleActionExecutions` where needed (see [In-place
