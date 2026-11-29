@@ -3,13 +3,22 @@ import Foundation
 /// Handles `URLError`.
 struct URLErrorHandler: FlowErrorHandler {
     func handle(_ flowError: FlowError) -> FlowErrorHandling {
-        guard let error = flowError.error as? URLError else {
+        // This handler is near the end of the default chain of handlers.
+        // Search in underlying errors because we won't have many more
+        // opportunities to show something useful to the application user.
+        guard let error = unwrapError(flowError.error, as: URLError.self) else {
             return .pass(flowError)
         }
         
         switch error.code {
         case .cancelled:
-            return .cancel
+            if flowError.error is URLError {
+                return .cancel
+            } else {
+                // Maybe the original error does not represent cancellation.
+                // When in doubt, do not cancel and pass the error down the chain.
+                return .pass(flowError)
+            }
             
         case .timedOut:
             // "The request timed out."
@@ -80,9 +89,14 @@ struct URLErrorHandler: FlowErrorHandler {
                 systemImage: "exclamationmark.shield"))
             
         default:
-            // Most URLErrors have an English or technical message that is not
-            // suitable for user display.
-            return .present(ErrorPresentation(flowError: flowError))
+            if flowError.error is URLError {
+                // Most URLErrors have an English or technical message that
+                // is not suitable for user display.
+                return .present(ErrorPresentation(flowError: flowError))
+            } else {
+                // Maybe the original error is better handled down the chain.
+                return .pass(flowError)
+            }
         }
     }
 }

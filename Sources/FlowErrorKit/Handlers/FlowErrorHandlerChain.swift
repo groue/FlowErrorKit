@@ -107,9 +107,9 @@ extension FlowErrorHandlerChain {
     /// `URLError`, and `POSIXError`. The chain of handlers in the SwiftUI
     /// environment always ends with it.
     static let `default` = FlowErrorHandlerChain([
+        URLErrorHandler(),
         CocoaErrorHandler(),
         POSIXErrorHandler(),
-        URLErrorHandler(),
         CancellationErrorHandler(),
     ])
 }

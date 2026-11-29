@@ -3,7 +3,10 @@ import Foundation
 /// Handles `POSIXError`.
 struct POSIXErrorHandler: FlowErrorHandler {
     func handle(_ flowError: FlowError) -> FlowErrorHandling {
-        guard let error = flowError.error as? POSIXError else {
+        // This handler is near the end of the default chain of handlers.
+        // Search in underlying errors because we won't have many more
+        // opportunities to show something useful to the application user.
+        guard let error = unwrapError(flowError.error, as: POSIXError.self) else {
             return .pass(flowError)
         }
         

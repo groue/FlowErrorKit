@@ -3,18 +3,27 @@ import Foundation
 /// Handles `CocoaError`.
 struct CocoaErrorHandler: FlowErrorHandler {
     func handle(_ flowError: FlowError) -> FlowErrorHandling {
-        guard let error = flowError.error as? CocoaError else {
+        // This handler is near the end of the default chain of handlers.
+        // Search in underlying errors because we won't have many more
+        // opportunities to show something useful to the application user.
+        guard let error = unwrapError(flowError.error, as: CocoaError.self) else {
             return .pass(flowError)
         }
         
         switch error.code {
         case .userCancelled:
-            // <https://developer.apple.com/documentation/foundation/nsusercancellederror-swift.var>
-            // > This code is for errors that do not require a dialog
-            // > displayed and might be candidates for special-casing.
-            //
-            // Don't present the error.
-            return .cancel
+            if flowError.error is CocoaError {
+                // <https://developer.apple.com/documentation/foundation/nsusercancellederror-swift.var>
+                // > This code is for errors that do not require a dialog
+                // > displayed and might be candidates for special-casing.
+                //
+                // Don't present the error.
+                return .cancel
+            } else {
+                // Maybe the original error does not represent cancellation.
+                // When in doubt, do not cancel and pass the error down the chain.
+                return .pass(flowError)
+            }
             
         case CocoaError.Code(rawValue: 3010):
             // "remote notifications are not supported in the simulator"
@@ -40,10 +49,15 @@ struct CocoaErrorHandler: FlowErrorHandler {
                 title: CocoaError(error.code).localizedDescription))
             
         default:
-            // Present a generic redacted error, because most CocoaErrors
-            // have an English or technical message that is not suitable for
-            // user display.
-            return .present(ErrorPresentation(flowError: flowError))
+            if flowError.error is CocoaError {
+                // Present a generic redacted error, because most
+                // CocoaErrors have an English or technical message that is
+                // not suitable for user display.
+                return .present(ErrorPresentation(flowError: flowError))
+            } else {
+                // Maybe the original error is better handled down the chain.
+                return .pass(flowError)
+            }
         }
     }
 }
