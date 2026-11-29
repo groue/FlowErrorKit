@@ -1,6 +1,6 @@
 ---
 name: flowerrorkit
-description: Rules and pitfalls for SwiftUI code that uses FlowErrorKit (FlowError, ErrorPresentation, ErrorPresentationView, ErrorPresentationLabel, ErrorPresentationDescription, ErrorPresentationActions, FlowErrorHandler, FlowErrorHandlerChain, FlowErrorPresenter, presentError, handleError, errorHandler, UnwrappableError, onCancel, onRetry, finally, appendingAction, withError, allowMultipleActionExecutions, canPerformAction). Load before catching or presenting errors in SwiftUI views, writing or registering flow error handlers (including in the App and in #Preview), unwrapping errors that wrap other errors, writing error actions, or writing error titles and messages.
+description: Rules and pitfalls for SwiftUI code that uses FlowErrorKit (FlowError, ErrorPresentation, ErrorPresentationView, ErrorPresentationLabel, ErrorPresentationDescription, ErrorPresentationActions, FlowErrorHandler, FlowErrorHandlerChain, FlowErrorPresenter, presentError, handleError, errorHandler, onCancel, onRetry, finally, appendingAction, withError, allowMultipleActionExecutions, canPerformAction). Load before catching or presenting errors in SwiftUI views, writing or registering flow error handlers (including in the App and in #Preview), handling errors that wrap other errors, writing error actions, or writing error titles and messages.
 ---
 
 # FlowErrorKit
@@ -41,7 +41,7 @@ rule alone does not settle a case it does not mention.
   question.
 - Comment only what a reader could not learn from the code itself.
   Never write comments that justify following the rules of this skill
-  (why an alert, why a retry action, why a title, why an unwrapping).
+  (why an alert, why a retry action, why a title).
 
 ## Creating and handling flow errors
 
@@ -92,9 +92,10 @@ Present the flow errors that the user must see with
 presentations, unless the application defines and prefers a custom
 `FlowErrorPresenter`:
 
-- By default, present an alert: `.presentError($flowError, with: .alert)`.
-  This fits errors of actions (save, send, delete…), and errors of
-  content that the view displays anyway (a web page, a list…).
+- By default, present an alert:
+  `.presentError($flowError, with: .alert)`. This fits errors of
+  actions (save, send, delete…), and errors of content that the view
+  displays anyway (a web page, a list…).
 - When the content of the screen could not be loaded, and the view has
   nothing better to show than the error, present the error in place:
   `.presentError($flowError, with: .errorPresentationView)` (see
@@ -553,35 +554,10 @@ generic, redacted presentation of FlowErrorKit.
 
 Wrapper errors are errors that wrap one or several underlying errors.
 
-- When the application defines wrapper errors whose instances might be
-  handled by FlowErrorKit, make them conform to `UnwrappableError`:
-
-  ```swift
-  import FlowErrorKit
-
-  struct MyError: Error {
-      var underlyingErrors: [any Error]
-  }
-
-  extension MyError: UnwrappableError {
-      func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
-          for underlyingError in underlyingErrors {
-              if let error = unwrapError(underlyingError, as: T.self) {
-                  return error
-              }
-          }
-          return nil
-      }
-  }
-  ```
-
-  Why: this allows FlowErrorKit to display meaningful error messages to
-  the application user, by extracting underlying errors of specific
-  types (`URLError`, `CocoaError`, etc.), from the conforming type and
-  from other `UnwrappableError` types that might wrap it.
-- When a wrapper error represents a user cancellation whenever its
-  underlying error does, register a custom `FlowErrorHandler`,
-  regardless of the `UnwrappableError` conformance.
+- When an underlying error is the main cause of the error, register a
+  custom `FlowErrorHandler` that unwraps and passes the underlying
+  error (see [Registering handlers](#registering-handlers)), as in the
+  following example:
 
   ```swift
   import FlowErrorKit
@@ -589,17 +565,6 @@ Wrapper errors are errors that wrap one or several underlying errors.
   enum APIError: Error {
       case transport(any Error)
       case server(statusCode: Int)
-  }
-
-  extension APIError: UnwrappableError {
-      func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
-          switch self {
-          case .transport(let underlyingError):
-              unwrapError(underlyingError, as: T.self)
-          case .server:
-              nil
-          }
-      }
   }
 
   struct APIErrorHandler: FlowErrorHandler {
@@ -612,14 +577,15 @@ Wrapper errors are errors that wrap one or several underlying errors.
           case .transport(let underlyingError):
               return .pass(flowError.withError(underlyingError))
           case .server:
-              return .pass(flowError)
+              return .present(ErrorPresentation(flowError: flowError))
           }
       }
   }
   ```
 
-  Why: this is necessary so that underlying cancellation errors are not
-  presented to the application user.
+  Why: other handlers down the chain can handle the underlying error:
+  present it, or cancel its presentation in case of underlying errors
+  that represent user cancellation.
 
 ## Error texts
 

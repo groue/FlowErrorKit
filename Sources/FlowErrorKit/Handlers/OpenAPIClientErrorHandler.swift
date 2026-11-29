@@ -12,12 +12,4 @@ struct OpenAPIClientErrorHandler: FlowErrorHandler {
         return .pass(flowError.withError(error.underlyingError))
     }
 }
-
-// Allow error handlers to find something useful to present to the app user
-// from application-defined `UnwrappableError` types.
-extension ClientError: UnwrappableError {
-    public func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
-        unwrapError(underlyingError, as: T.self)
-    }
-}
 #endif

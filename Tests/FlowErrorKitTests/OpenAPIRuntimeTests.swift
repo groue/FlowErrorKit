@@ -39,11 +39,5 @@ struct OpenAPIRuntimeTests {
         }
         #expect(presentation.title == .verbatim(urlError.localizedDescription))
     }
-    
-    @Test
-    func client_error_is_unwrappable() {
-        let error = makeClientError(underlyingError: URLError(.timedOut))
-        #expect(unwrapError(error, as: URLError.self) != nil)
-    }
 }
 #endif

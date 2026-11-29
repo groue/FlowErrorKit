@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- **Breaking Change**: `UnwrappableError` and `unwrapError(_:as:)` are removed.
+
 ## 0.4.0
 
 Released November 29, 2026

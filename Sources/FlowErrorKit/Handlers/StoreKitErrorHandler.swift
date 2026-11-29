@@ -37,19 +37,4 @@ struct SKErrorHandler: FlowErrorHandler {
     }
 }
 
-// Allow error handlers to find something useful to present to the app user
-// from application-defined `UnwrappableError` types.
-extension StoreKitError: UnwrappableError {
-    public func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
-        switch self {
-        case .networkError(let urlError):
-            return unwrapError(urlError, as: T.self)
-        case .systemError(let error):
-            return unwrapError(error, as: T.self)
-        default:
-            return nil
-        }
-    }
-}
-
 #endif
