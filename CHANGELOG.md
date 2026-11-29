@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.5.0
+
+Released November 29, 2026
 
 - **Breaking Change**: `UnwrappableError` and `unwrapError(_:as:)` are removed.
 - New ready-made handlers for `WebPage.NavigationError` and `WebKitErrorDomain`.
