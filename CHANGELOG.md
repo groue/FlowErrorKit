@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.4.0
+
+Released November 29, 2026
 
 - New ready-made handler for `POSIXError`.
 - Errors that represent a user cancellation in StoreKit, AuthenticationServices, HealthKit, and PassKit are no longer presented.
