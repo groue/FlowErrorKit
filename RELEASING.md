@@ -5,8 +5,8 @@ This checklist describes how to publish a new version of FlowErrorKit. Follow it
 ## 1. Check the code
 
 - Run the tests, including tests for package traits.
-- Build the demo app (`Documentation/FlowErrorDemo`) and the test app (`Tests/FlowErrorTestApp`), so that API changes did not break them.
-- Build the documentation, and fix any DocC warning: in Xcode, Product > Build Documentation.
+- Build the demo app (`Documentation/FlowErrorDemo`) and the test app (`Tests/FlowErrorTestApp`).
+- Build the documentation, and fix any DocC warning.
 
 ## 2. Update the agent skill
 
@@ -18,7 +18,7 @@ The skill in `skills/flowerrorkit/SKILL.md` teaches coding agents how to use the
 ## 3. Update the documents
 
 - Add a `## X.Y.Z` section at the top of `CHANGELOG.md`, with the release date and the notable changes.
-- If the minimum OS versions or the Swift version changed, update the **Requirements** line of `README.md`.
+- If the minimum OS versions or the Swift version changed, update the requirements in `README.md`.
 - If the README samples changed, or if the look of alerts or `ErrorPresentationView` changed, update the screenshots (see below).
 
 ### Updating the README screenshots
@@ -37,12 +37,7 @@ The DocC screenshot `DefaultErrorHandlerDEBUG.png`, and its `DefaultErrorHandler
 
 ## 4. Publish
 
-Commit all changes, then tag the release and push:
-
-```bash
-git push origin main
-git tag X.Y.Z
-git push origin X.Y.Z
-```
-
-Then create a GitHub release from the tag.
+- Commit all changes
+- Tag
+- Push
+- Create a GitHub release from the tag.
