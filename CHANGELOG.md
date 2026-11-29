@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - New ready-made handler for `POSIXError`.
+- Errors that represent a user cancellation in StoreKit, AuthenticationServices, HealthKit, and PassKit are no longer presented.
+- New `UnwrappableError` protocol, for errors that wrap underlying errors. The ready-made handlers look inside them for an error they can present in a meaningful way.
 
 ## 0.3.2
 
