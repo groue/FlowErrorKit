@@ -13,8 +13,7 @@ import Foundation
 ///     ]))
 /// ```
 ///
-/// It is possible to register the same handlers in an app and in its
-/// previews: see
+/// To register the same handlers in an app and in its previews, see
 /// <doc:FlowErrorHandler#Sharing-Handlers-Between-the-App-and-Its-Previews>.
 ///
 /// The chain of handlers that apply to a view is available in the
@@ -28,39 +27,6 @@ public struct FlowErrorHandlerChain: FlowErrorHandler {
     ///
     /// The first element in the `handlers` array is invoked first by
     /// ``handle(_:)``.
-    ///
-    /// The order of handlers matters when a handler passes a modified flow
-    /// error to the next handlers. For example, an API client may throw a
-    /// `ClientError` that wraps the actual error, such as a `URLError` or
-    /// a `ServerError`. A handler can unwrap it with
-    /// ``FlowError/withError(_:)``, so that subsequent handlers can
-    /// handle it:
-    ///
-    /// ```swift
-    /// struct ClientErrorHandler: FlowErrorHandler {
-    ///     func handle(_ flowError: FlowError) -> FlowErrorHandling {
-    ///         guard let error = flowError.error as? ClientError else {
-    ///             return .pass(flowError)
-    ///         }
-    ///         // Pass the underlying error to the next handlers.
-    ///         return .pass(flowError.withError(error.underlyingError))
-    ///     }
-    /// }
-    ///
-    /// // ClientErrorHandler comes first, so that ServerErrorHandler can
-    /// // handle the unwrapped errors.
-    /// let chain = FlowErrorHandlerChain([
-    ///     ClientErrorHandler(),
-    ///     ServerErrorHandler(),
-    /// ])
-    /// ```
-    ///
-    /// The chain of handlers in the SwiftUI environment always ends with
-    /// the ready-made handling that FlowErrorKit provides for
-    /// `CancellationError`, `URLError`, and other SDK errors (see
-    /// ``SwiftUICore/EnvironmentValues/errorHandler``). In the above
-    /// example, FlowErrorKit handles the `URLError` unwrapped by
-    /// `ClientErrorHandler`.
     ///
     /// - parameter handlers: The handlers in the chain.
     public init(_ handlers: [any FlowErrorHandler] = []) {

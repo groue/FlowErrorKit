@@ -46,7 +46,12 @@ Handling a flow error means performing side effects and determining how the erro
 - ``SwiftUI/Scene/handleError(with:)``
 - ``SwiftUICore/View/handleError(handling:)``
 - ``SwiftUICore/View/handleError(ofType:matching:handling:)``
+
+### FlowError Handlers
+
 - ``FlowErrorHandler``
+- ``UnwrappableError``
+- ``unwrapError(_:as:)``
 
 ### SwiftUI Environment
 
