@@ -27,7 +27,7 @@ let package = Package(
             ],
             resources: [
                 .copy("PrivacyInfo.xcprivacy"),
-                .process("Resources"),
+                .process("Localizable.xcstrings"),
             ],
         ),
         .testTarget(
