@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file.
 
 - New ready-made handler for `POSIXError`.
 - Errors that represent a user cancellation in StoreKit, AuthenticationServices, HealthKit, and PassKit are no longer presented.
-- New `UnwrappableError` protocol, for errors that wrap underlying errors. The ready-made handlers look inside them for an error they can present in a meaningful way.
+- New `OpenAPIRuntime` package trait, which extends the ready-made handling to the `ClientError` of [swift-openapi-runtime](https://github.com/apple/swift-openapi-runtime).
+- New `UnwrappableError` protocol, for errors that wrap underlying errors.
 
 ## 0.3.2
 
