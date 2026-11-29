@@ -472,7 +472,7 @@ one, presents it, or cancels it. Handlers registered closer to the
 presenting view come first. In a
 `FlowErrorHandlerChain`, the first handler of the array comes first.
 The built-in handlers of FlowErrorKit, for `CancellationError`,
-`CocoaError`, `URLError`, and `POSIXError`, always come last, after
+`URLError`, and other SDK errors, always come last, after
 all registered handlers.
 
 Gather the application-wide handlers in a single chain, and register

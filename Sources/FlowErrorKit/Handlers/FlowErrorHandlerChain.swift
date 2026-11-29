@@ -57,7 +57,7 @@ public struct FlowErrorHandlerChain: FlowErrorHandler {
     ///
     /// The chain of handlers in the SwiftUI environment always ends with
     /// the ready-made handling that FlowErrorKit provides for
-    /// `CancellationError`, `CocoaError`, `URLError`, and `POSIXError` (see
+    /// `CancellationError`, `URLError`, and other SDK errors (see
     /// ``SwiftUICore/EnvironmentValues/errorHandler``). In the above
     /// example, FlowErrorKit handles the `URLError` unwrapped by
     /// `ClientErrorHandler`.
@@ -103,8 +103,8 @@ public struct FlowErrorHandlerChain: FlowErrorHandler {
 }
 
 extension FlowErrorHandlerChain {
-    /// The default chain handles `CancellationError`, `CocoaError`,
-    /// `URLError`, and `POSIXError`. The chain of handlers in the SwiftUI
+    /// The default chain handles `CancellationError`, `URLError`, and
+    /// other SDK errors. The chain of handlers in the SwiftUI
     /// environment always ends with it.
     static let `default` = FlowErrorHandlerChain(defaultFlowErrorHandlers())
 }
