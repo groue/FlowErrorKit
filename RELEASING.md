@@ -4,7 +4,7 @@ This checklist describes how to publish a new version of FlowErrorKit. Follow it
 
 ## 1. Check the code
 
-- Run the tests: `swift test`.
+- Run the tests, including tests for package traits.
 - Build the demo app (`Documentation/FlowErrorDemo`) and the test app (`Tests/FlowErrorTestApp`), so that API changes did not break them.
 - Build the documentation, and fix any DocC warning: in Xcode, Product > Build Documentation.
 
