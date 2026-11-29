@@ -1,6 +1,6 @@
 # ``FlowErrorKit``
 
-An error handling library
+Error handling for SwiftUI apps
 
 ## Links
 
