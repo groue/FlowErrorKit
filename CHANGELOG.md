@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - **Breaking Change**: `UnwrappableError` and `unwrapError(_:as:)` are removed.
+- New ready-made handlers for `WebPage.NavigationError` and `WebKitErrorDomain`.
 
 ## 0.4.0
 

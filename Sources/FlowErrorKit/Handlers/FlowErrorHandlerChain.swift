@@ -100,6 +100,10 @@ private func defaultFlowErrorHandlers() -> [any FlowErrorHandler] {
     handlers.append(StoreKitErrorHandler())
     handlers.append(SKErrorHandler())
 #endif
+#if canImport(WebKit)
+    handlers.append(WebPageNavigationErrorHandler())
+    handlers.append(WebKitErrorDomainHandler())
+#endif
     
     handlers.append(contentsOf: [
         URLErrorHandler(),
