@@ -12,32 +12,43 @@
 /// ```swift
 /// import FlowErrorKit
 ///
-/// // An error type that represents user cancellation when its underlying
-/// // error does:
-/// struct MyError: Error {
-///     var underlyingError: Error
+/// // An error type that represents user cancellation when its
+/// // underlying error does:
+/// enum APIError: Error {
+///     case transport(any Error)
+///     case server(statusCode: Int)
 /// }
 ///
 /// // UnwrappableError conformance helps FlowErrorKit find meaningful
-/// // errors in MyError and other UnwrappableError types that wrap MyError.
-/// extension MyError: UnwrappableError {
+/// // errors in APIError and other UnwrappableError types that wrap it.
+/// extension APIError: UnwrappableError {
 ///     func unwrapUnderlyingError<T>(ofType: T.Type) -> T? {
-///         unwrapError(underlyingError, as: T.self)
+///         switch self {
+///         case .transport(let underlyingError):
+///             unwrapError(underlyingError, as: T.self)
+///         case .server:
+///             nil
+///         }
 ///     }
 /// }
 ///
-/// // A custom handler is necessary so that cancellation errors are not
-/// // presented to the application user.
-/// struct MyErrorHandler: FlowErrorHandler {
+/// // A custom handler makes sure cancellation errors are not presented
+/// // to the application user.
+/// struct APIErrorHandler: FlowErrorHandler {
 ///     func handle(_ flowError: FlowError) -> FlowErrorHandling {
-///         guard let error = flowError.error as? MyError else {
+///         guard let error = flowError.error as? APIError else {
 ///             return .pass(flowError)
 ///         }
 ///
-///         // Pass the underlying error down the chain, so that error
-///         // handlers down the chain can avoid presenting cancellation
-///         // errors to the application user.
-///         return .pass(flowError.withError(error.underlyingError))
+///         switch error {
+///         case .transport(let underlyingError):
+///             // Pass the underlying error down the chain, so that error
+///             // handlers down the chain can avoid presenting cancellation
+///             // errors to the application user.
+///             return .pass(flowError.withError(underlyingError))
+///         case .server:
+///             return .pass(flowError)
+///         }
 ///     }
 /// }
 /// ```
