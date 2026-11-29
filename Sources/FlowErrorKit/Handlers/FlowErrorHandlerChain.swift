@@ -106,10 +106,37 @@ extension FlowErrorHandlerChain {
     /// The default chain handles `CancellationError`, `CocoaError`,
     /// `URLError`, and `POSIXError`. The chain of handlers in the SwiftUI
     /// environment always ends with it.
-    static let `default` = FlowErrorHandlerChain([
+    static let `default` = FlowErrorHandlerChain(defaultFlowErrorHandlers())
+}
+
+private func defaultFlowErrorHandlers() -> [any FlowErrorHandler] {
+    var handlers: [any FlowErrorHandler] = []
+    
+#if canImport(AuthenticationServices)
+    handlers.append(ASAuthorizationErrorHandler())
+#endif
+#if canImport(AuthenticationServices) && !os(tvOS)
+    handlers.append(ASWebAuthenticationSessionErrorHandler())
+#endif
+#if canImport(AuthenticationServices) && !os(watchOS) && !os(tvOS)
+    handlers.append(ASExtensionErrorHandler())
+#endif
+#if canImport(HealthKit)
+    handlers.append(HealthKitErrorHandler())
+#endif
+#if canImport(PassKit)
+    handlers.append(SecureElementPassErrorHandler())
+#endif
+#if canImport(StoreKit)
+    handlers.append(StoreKitErrorHandler())
+    handlers.append(SKErrorHandler())
+#endif
+    
+    handlers.append(contentsOf: [
         URLErrorHandler(),
         CocoaErrorHandler(),
         POSIXErrorHandler(),
         CancellationErrorHandler(),
-    ])
+    ] as [any FlowErrorHandler])
+    return handlers
 }
