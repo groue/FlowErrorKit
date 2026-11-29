@@ -18,6 +18,12 @@ For example, your application may:
 - Let the user retry a failed operation.
 - Let the user open the Settings application and grant a necessary permission.
 
+## Package Traits
+
+FlowErrorKit comes with ready-made handling of `CancellationError`, `URLError`, and other SDK errors. Package traits extend this handling to the errors of other libraries:
+
+- `OpenAPIRuntime`: enables handling of [`ClientError`](https://swiftpackageindex.com/apple/swift-openapi-runtime/documentation/openapiruntime/clienterror) thrown by clients generated with [Swift OpenAPI Generator](https://github.com/apple/swift-openapi-generator).
+
 ## Topics
 
 ### Getting Started
