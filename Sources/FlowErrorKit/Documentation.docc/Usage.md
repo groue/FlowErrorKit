@@ -61,7 +61,7 @@ There are other error presentation options, such as displaying an ``ErrorPresent
 >
 > **This is how the library is supposed to be used.** This technique reduces opportunities for error mishandling.
 >
-> Of course, some specific errors need specific handling. For example, a `CancellationError` should generally be ignored. When a `CoreLocation` error with code `denied` occurs, the user should be given the opportunity to open the Settings application and grant the missing permission. When a 401 Unauthorized HTTP error occurs, the user should be able to sign in again. Validation errors should display a message and focus the invalid field, instead of showing an alert. Unrecoverable errors should not let the user retry the failed action.
+> Of course, some specific errors need specific handling. For example, a `CancellationError` should generally be ignored. When a `CoreLocation` error with code `denied` occurs, the user should be given the opportunity to open the Settings application and grant the missing permission. When a 401 Unauthorized HTTP error occurs, the user should be able to sign in again. An app may prefer to display validation errors next to the invalid fields, instead of showing an alert. Unrecoverable errors should not let the user retry the failed action.
 >
 > To this end, views can catch specific errors and perform specific actions, such as adjusting their `FlowError`, or not setting any `FlowError` at all.
 >
