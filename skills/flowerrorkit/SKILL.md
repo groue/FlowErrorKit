@@ -464,12 +464,10 @@ an action. Follow the rules below.
   run.
 - Never call a handler or a chain of handlers (the `errorHandler`
   environment value, the application chain, a chain built in the
-  handler, etc.) from a handler in order to classify an error, such as
-  checking whether an underlying error is a cancellation. Never write a
-  list of the errors that represent a cancellation either. To let the
-  handlers decide how to handle an underlying error, pass it to the
-  next handlers with `.pass(flowError.withError(underlyingError))`
-  (see [Wrapper errors](#wrapper-errors)).
+  handler, etc.) from a handler. To let the handler chain decide how to
+  handle an underlying error, pass it to the next handlers with
+  `.pass(flowError.withError(underlyingError))` (see
+  [Wrapper errors](#wrapper-errors)).
 
   Why: handling a flow error may perform side effects. A handler that
   asks other handlers how they would handle an error triggers these
