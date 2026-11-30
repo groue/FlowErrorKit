@@ -65,7 +65,7 @@ There are other error presentation options, such as displaying an ``ErrorPresent
 >
 > To this end, views can catch specific errors and perform specific actions, such as adjusting their `FlowError`, or not setting any `FlowError` at all.
 >
-> However, some errors are always handled in the same way throughout the application, and some errors need to trigger side effects somewhere up in the view hierarchy. In these cases, views should not catch specific errors, and instead let the **flow error handlers** registered in the SwiftUI environment perform their own error handling. Flow error handlers are introduced in <doc:Usage#Handle-specific-errors-with-flow-error-handlers>.
+> However, some errors are always handled in the same way throughout the application, and some errors need to trigger side effects somewhere up in the view hierarchy. In these cases, views should not catch specific errors, and instead let the **flow error handlers** registered in the SwiftUI environment perform their own error handling. Views can also register their own flow error handlers, for errors that need specific handling in one part of the application only. Flow error handlers are introduced in <doc:Usage#Handle-specific-errors-with-flow-error-handlers>.
 >
 > This is why views that catch specific errors should remain the exception. As far as views are concerned, their task is only to focus on the user interface: always be ready to present errors, and create `FlowError` instances with a title and the needed callbacks, as described in the next section.
 
